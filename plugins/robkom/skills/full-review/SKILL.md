@@ -21,11 +21,13 @@ Run three reviews at most. A well-scoped change settles within three. If the thi
 
 Run each review in a new subagent that doesn't inherit this conversation, so it reads the code without the assumptions made while writing it. Give it the goal of the change. It reports problems and leaves the fixing to you. The review covers what the branch changed since its merge base. A stacked branch's base is its parent branch, not main.
 
-Keep one findings file for the whole run, in a temporary location outside the repo, so a fix commit can't include it. After each review, add its findings to the file, each with its verdict and a one-line reason. Give the file to every later review, so it sees everything found so far and looks for other problems.
+Keep one findings file for the whole run, in a temporary location outside the repo, so a fix commit can't include it. After each review, add its findings to the file, each with its verdict and a one-line reason. Give the file to every later review, so the reviewer sees what was already found and settled instead of repeating the same findings. Later reviews still check the fix commits from earlier rounds alongside the rest of the branch diff, because a fix can introduce a new bug.
 
 Have the reviewer ask whether each change needed to be made at all, not only whether the changed code is correct. A branch can meet its goal while adding abstraction, configuration, or consolidation for a future nobody has planned. For example, it might merge separate working code behind a shared helper, make a consumer do work it doesn't need, add an option with one caller, or edit files the goal didn't require. Speculative changes add coupling, extra code to read, and risk now for a need that may never arrive. Waiting until the need is real makes the decision cheaper and better informed.
 
 Not every change beyond the minimum is speculative. The docs for the change may name the future need as planned, or the generality may be the simplest way to meet the goal today. The reviewer weighs each case.
+
+Have the reviewer check existing project docs, ADRs, and coding standards that govern the changed files, and check whether the branch made any existing docs inaccurate or outdated. Tell the reviewer to read only the docs relevant to the changed area, because loading unrelated docs adds noise and weakens judgment. Before flagging a violation of a doc or standard, the reviewer should confirm from the surrounding codebase that the project still follows that rule. Docs can go stale, and a pattern the codebase uses consistently is not a bug just because it differs from general advice.
 
 ## Evidence
 
@@ -38,7 +40,11 @@ Verify each fix the same way.
 
 When a finding says part of the change wasn't needed, one option is to revert that part, run the project's checks, and exercise the goal again. If the goal is still met and nothing in the repo uses what was removed, you have evidence for the finding rather than an assumption.
 
+When a finding is about outdated documentation or a project standard, exercising the code may not apply. Verify it by reading the full doc and the surrounding codebase directly instead of judging from the diff alone.
+
 Being blocked from gathering evidence is not the same as finding none. When something is in the way, such as an app that isn't running or a login, get past it yourself: start the app, or log in. If you can't, and the project's docs don't say how, stop and tell the user what you need. Never drop a finding because you were blocked.
+
+When a change touches something that local tests or a dev server do not cover on their own, such as a built package, a container image, or a third-party service, get as close as you safely can locally before calling it unverified. For example, build and inspect the artifact locally, or stand up a local mock or fake for an external service to exercise the code path end to end. Record any remaining gap in the findings file, so checks against a dev build or a mock are not mistaken for verifying the real artifact or live service.
 
 ## Fix
 
@@ -52,4 +58,4 @@ Commit each fix on its own, so the user can review or revert one fix without the
 
 ## Report
 
-When the reviews are done, read the findings file again, including the findings that were dropped. The file is temporary, so write anything in it worth keeping, such as a deliberate choice not to fix something, into the feature's ADR, spec, or review notes. Report what was fixed and what was left, each with its evidence.
+When the reviews are done, read the findings file again, including the findings that were dropped. The file is temporary, so write durable decisions from it, such as a deliberate choice not to fix something, into the feature's ADR, spec, or review notes. Keep ephemeral items, such as what could not be verified locally, out of committed docs so they do not go stale after merge. In your report to the user, state what was fixed and what was left, each with its evidence, and call out any remaining verification gaps.
