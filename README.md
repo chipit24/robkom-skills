@@ -108,7 +108,7 @@ git config core.hooksPath .githooks
 
 ### Docker sandbox (optional)
 
-[sbxenv.yaml](sbxenv.yaml) defines an optional [Docker Sandbox](https://docs.docker.com/ai/sandboxes/) (`sbx`) environment for this repo. It creates a `shell` Linux microVM mounting this clone, includes `t3code-kit` so T3 Code can connect without downloading `t3` on first launch, installs the Bun version pinned in [package.json](package.json), runs `bun ci`, and configures Git to authenticate over HTTPS through `gh`.
+[sbxenv.yaml](sbxenv.yaml) defines an optional [Docker Sandbox](https://docs.docker.com/ai/sandboxes/) (`sbx`) environment for this repo. It creates a `shell` Linux microVM mounting this clone, disables T3 Code telemetry in the sandbox, installs the Bun version pinned in [package.json](package.json), runs `bun ci`, and configures Git to authenticate over HTTPS through `gh`.
 
 From the root of this clone, create the sandbox and approve the plan when prompted:
 

@@ -6,8 +6,9 @@ agent: shell
 
 workspace: .
 
-kits:
-  - docker.io/sbx/t3code-kit:latest
+env:
+  # T3 Code's SSH remote server does not inherit telemetry settings from the desktop app.
+  T3CODE_TELEMETRY_ENABLED: "false"
 
 lifecycle:
   postCreate:
