@@ -1,14 +1,13 @@
 ---
 name: full-review
 description: Reviews the current branch in a new subagent, verifies each finding and each fix by running the code, and repeats for at most three reviews. Use only when the user explicitly invokes or asks to run full-review, because this skill edits code and creates commits. Do not trigger automatically.
-disable-model-invocation: true
 ---
 
 # Full review
 
 Review the current branch's changes in rounds. In each round, review, verify each finding, and fix the ones worth fixing. Repeat until a review finds nothing new worth fixing. Don't stop between rounds to ask whether to keep going. Report once, at the end.
 
-Run three reviews at most. A well-scoped change settles within three. If the third review still finds new problems worth fixing, fix them and stop there. More rounds won't settle it, because the change or the review is not well scoped or not well documented. Lead the report with this, and say what the reviews kept having to guess at, such as a missing goal, an unstated scope limit, or undocumented behavior.
+Run three reviews at most. If the third review still finds new problems worth fixing, fix them and stop there. If later rounds keep finding serious problems of the same kind instead of winding down, more rounds won't help because the change or the review is not well scoped or not well documented. In that case, lead the report by stating that the review did not settle, and say what the reviews kept having to guess at, such as a missing goal, an unstated scope limit, or undocumented behavior. Otherwise, don't claim the review failed to settle: say it stopped at three rounds, or stopped at three rounds with minor findings if that is all the third review found. Never name a cause the findings don't show.
 
 ## Before starting
 
@@ -50,7 +49,7 @@ When a change touches something that local tests or a dev server do not cover on
 
 Fix a verified finding when this branch caused it or made it worse, and the fix fits the goal of the change. Leave a finding that is outside the goal or needs a product decision for the report.
 
-Weigh each finding against what the app is. A PoC, prototype, or internal tool needs a working first version more than it needs edge cases handled. An app with no real users doesn't need hardening against attackers or traffic it doesn't have. A real hole in who can get in or change data still gets fixed.
+Weigh each finding against what the app is and how likely the case is. A PoC, prototype, or internal tool needs a working first version more than it needs edge cases handled. An app with no real users doesn't need hardening against attackers or traffic it doesn't have. When a failure requires misuse or a damaged environment, record it in the report or in the change's documented known limits instead of adding code to handle it. Don't skip a bug just because it needs unusual timing during normal use, such as a user clicking while a slow request is still running. A real hole in who can get in or change data still gets fixed.
 
 Check your own fixes for speculative changes too. A fix that adds generality the finding didn't call for creates the problem the review looks for.
 
@@ -58,4 +57,4 @@ Commit each fix on its own, so the user can review or revert one fix without the
 
 ## Report
 
-When the reviews are done, read the findings file again, including the findings that were dropped. The file is temporary, so write durable decisions from it, such as a deliberate choice not to fix something, into the feature's ADR, spec, or review notes. Keep ephemeral items, such as what could not be verified locally, out of committed docs so they do not go stale after merge. In your report to the user, state what was fixed and what was left, each with its evidence, and call out any remaining verification gaps.
+When the reviews are done, read the findings file again, including the findings that were dropped. The file is temporary, so write durable decisions from it, such as a deliberate choice not to fix something, into the feature's ADR, spec, or review notes. Keep ephemeral items, such as what could not be verified locally, out of committed docs so they do not go stale after merge. In your report to the user, state what was fixed and what was left, each with its evidence, and call out any remaining verification gaps. Describe each fix by what went wrong before it and who would have noticed, then by what changed, rather than only how the code behaves now.
