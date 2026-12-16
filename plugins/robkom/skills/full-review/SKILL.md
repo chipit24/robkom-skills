@@ -7,7 +7,9 @@ description: Reviews the current branch in a new subagent, verifies each finding
 
 Review the current branch's changes in rounds. In each round, review, verify each finding, and fix the ones worth fixing. Repeat until a review finds nothing new worth fixing. Don't stop between rounds to ask whether to keep going. Report once, at the end.
 
-Run three reviews at most. If the third review still finds new problems worth fixing, fix them and stop there. If later rounds keep finding serious problems of the same kind instead of winding down, more rounds won't help because the change or the review is not well scoped or not well documented. In that case, lead the report by stating that the review did not settle, and say what the reviews kept having to guess at, such as a missing goal, an unstated scope limit, or undocumented behavior. Otherwise, don't claim the review failed to settle: say it stopped at three rounds, or stopped at three rounds with minor findings if that is all the third review found. Never name a cause the findings don't show.
+Run at most three reviews. Fix any new problems worth fixing in the third round, then stop.
+
+If you reach the third round, say so in the report. Mention if that round found only minor issues. If it uncovered more serious problems of the same kind as earlier rounds, lead with “The review did not settle.” Describe the recurring problem and give a cause only if the evidence supports it.
 
 ## Before starting
 
