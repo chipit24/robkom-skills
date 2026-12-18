@@ -24,6 +24,8 @@ Run each review in a new subagent that doesn't inherit this conversation, so it 
 
 Keep one findings file for the whole run, in a temporary location outside the repo, so a fix commit can't include it. After each review, add its findings to the file, each with its verdict and a one-line reason. Give the file to every later review, so the reviewer sees what was already found and settled instead of repeating the same findings. Later reviews still check the fix commits from earlier rounds alongside the rest of the branch diff, because a fix can introduce a new bug.
 
+Have the reviewer look first for the most damaging failures this branch could realistically cause, such as data loss or corruption, unauthorized access, or a broken core workflow in production.
+
 Have the reviewer ask whether each change needed to be made at all, not only whether the changed code is correct. A branch can meet its goal while adding abstraction, configuration, or consolidation for a future nobody has planned. For example, it might merge separate working code behind a shared helper, make a consumer do work it doesn't need, add an option with one caller, or edit files the goal didn't require. Speculative changes add coupling, extra code to read, and risk now for a need that may never arrive. Waiting until the need is real makes the decision cheaper and better informed.
 
 Not every change beyond the minimum is speculative. The docs for the change may name the future need as planned, or the generality may be the simplest way to meet the goal today. The reviewer weighs each case.
@@ -60,3 +62,5 @@ Commit each fix on its own, so the user can review or revert one fix without the
 ## Report
 
 When the reviews are done, read the findings file again, including the findings that were dropped. The file is temporary, so write durable decisions from it, such as a deliberate choice not to fix something, into the feature's ADR, spec, or review notes. Keep ephemeral items, such as what could not be verified locally, out of committed docs so they do not go stale after merge. In your report to the user, state what was fixed and what was left, each with its evidence, and call out any remaining verification gaps. Describe each fix by what went wrong before it and who would have noticed, then by what changed, rather than only how the code behaves now.
+
+If a verified finding reveals a recurring mistake or a particularly serious bug, suggest a project-specific review rule only if the existing instructions don't cover it. In the report, say when the rule applies and what to verify. Recommend a location only if the project already keeps similar agent instructions there. Don't add the rule yourself.
