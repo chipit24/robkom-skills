@@ -37,7 +37,7 @@ npx skills add chipit24/robkom-skills --skill code-comments -a cursor -g
 | Skill | What it does |
 | --- | --- |
 | [code-comments](plugins/robkom/skills/code-comments/SKILL.md) | Makes sure comments explain why, not what. A comment that states a rule becomes a type, assertion, or test instead. |
-| [full-review](plugins/robkom/skills/full-review/SKILL.md) | Reviews the current branch in a new subagent, verifies each finding by running the code, fixes the findings worth fixing in one commit each, and re-reviews, for at most three reviews. It commits its fixes, so its instructions tell the agent to run the skill only when you invoke it or ask for it, not automatically. |
+| [full-review](plugins/robkom/skills/full-review/SKILL.md) | A fresh subagent reviews the whole branch each round. The agent verifies findings by running the code and commits each worthwhile fix separately before deciding whether to review again. It runs up to three rounds by default and up to five if serious problems keep surfacing. Because it commits fixes, the skill runs only when you explicitly ask for it. |
 | [parallel-worktree-setup](plugins/robkom/skills/parallel-worktree-setup/SKILL.md) | Sets a project up so its app can run from several git worktrees at the same time, each with its own ports, sign-in and data. Adds commands or scripts to provision a worktree, tear it down, and clean up after deleted worktrees. It changes the project, so it is configured to run only when you invoke it explicitly (such as `/robkom:parallel-worktree-setup` or `$parallel-worktree-setup`). |
 
 ## Output style
