@@ -25,13 +25,15 @@ Don't ask whether to keep going between rounds unless you hit a stop condition b
 
 ## Review
 
-Run each review in a new subagent that doesn't inherit this conversation, so it reads the code without the assumptions made while writing it. If the user names a reviewer model, use it. Give the reviewer the goal of the change, the merge base, any known scope limits, and the results of the project's checks (including any that were missing or already failing).
+Run each review in a new subagent that doesn't inherit this conversation, so it reads the code without the assumptions made while writing it. If the user names a reviewer model, use it. Give the reviewer the goal of the change (what the user wanted achieved, not how the branch chose to implement it), the merge base, any known scope limits, and the results of the project's checks (including any that were missing or already failing).
 
 The reviewer only inspects and reports, without editing files, committing, pushing, or commenting on pull requests.
 
 Keep all findings in one temporary file outside the repo so it stays out of the working tree and can't be committed by accident. For each finding, include your verdict, a one-line reason, and concrete evidence such as a file and line, a test result, or observed output. Share this file with each later reviewer so it can see what was already settled while still checking the fixes alongside the rest of the branch diff.
 
 Have the reviewer read the surrounding code and check callers of changed code for breakages rather than judging from the diff alone. It should look first for the most damaging failures this branch could realistically cause, such as data loss or corruption, unauthorized access, or a broken core workflow in production. Tell the reviewer to skip style preferences unless a style issue hides a bug or breaks a coding standard the project still follows, and to ask for a new test only when it names a realistic regression and explains why existing checks miss it.
+
+Tell the reviewer not to excuse destructive or damaging behavior just because the branch treats it as intentional, warns the user about it, or documents it. A warning, comment, or doc update added alongside the code shows the downside was noticed, not that the user asked for it or that a safer approach isn't possible. Unless the goal, known scope limits, or existing project docs explicitly call for that tradeoff, the reviewer should report the downside as a finding when it can be avoided.
 
 Have the reviewer ask whether each change needed to be made at all, not only whether the changed code is correct. A branch can meet its goal while adding abstraction, configuration, or consolidation for a future nobody has planned. For example, it might merge separate working code behind a shared helper, make a consumer do work it doesn't need, add an option with one caller, or edit files the goal didn't require. Speculative changes add coupling, extra code to read, and risk now for a need that may never arrive. Waiting until the need is real makes the decision cheaper and better informed. Have the reviewer also flag unneeded defensive guards and low-value or redundant tests, stating whether to delete, trim, or combine them.
 
@@ -58,7 +60,7 @@ When a change touches something that local tests or a dev server do not cover on
 
 ## Fix
 
-Fix a verified finding when this branch caused it or made it worse, and the fix fits the goal of the change. Leave a finding that is outside the goal or needs a product decision for the report.
+Fix a verified finding when this branch caused it or made it worse, and the fix fits the goal of the change. Leave a finding that is outside the goal or needs a product decision for the report. Don't dismiss destructive or damaging behavior just because the branch warns about or documents it: fix it when a safer approach fits the goal, or leave it for the report if avoiding it genuinely requires a product decision.
 
 Judge each finding's severity yourself rather than accepting the reviewer's label at face value, and weigh it against what the app is and how likely the case is. A PoC, prototype, or internal tool needs a working first version more than it needs edge cases handled. An app with no real users doesn't need hardening against attackers or traffic it doesn't have. When a failure requires misuse or a damaged environment, record it in the report or in the change's documented known limits instead of adding code to handle it. Don't skip a bug just because it needs unusual timing during normal use, such as a user clicking while a slow request is still running. A real hole in who can get in or change data still gets fixed.
 
